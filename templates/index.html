@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Search  - Enhanced Edition</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-rocket"></i>
+                <h1>Universal Search </h1>
+            </div>
+            <p class="subtitle">🎤 Auto Voice Search • 🖼️ Image Search  • 🧮 Smart Calculator</p>
+        </header>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector">
+            <button id="searchModeBtn" class="mode-btn active">
+                <i class="fas fa-search"></i>
+                <span>Search Mode</span>
+            </button>
+            <button id="calcModeBtn" class="mode-btn">
+                <i class="fas fa-calculator"></i>
+                <span>Calculator Mode</span>
+            </button>
+        </div>
+
+        <!-- Search Section -->
+        <section id="searchSection" class="search-section">
+            <form id="searchForm" class="search-form">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="Type, speak, or upload image to search..."
+                        autocomplete="off"
+                    >
+                    
+                    <label for="imageInput" class="image-btn" title="Upload Image">
+                        <i class="fas fa-image"></i>
+                    </label>
+                    <input 
+                        type="file" 
+                        id="imageInput" 
+                        accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+                        style="display: none;"
+                    >
+                    
+                    <button type="button" id="voiceBtn" class="voice-btn" title="Voice Search (Auto-search)">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    
+                    <button type="button" id="clearBtn" class="clear-btn" title="Clear">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                        <span>Search</span>
+                    </button>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <div class="preview-header">
+                        <span><i class="fas fa-image"></i> Selected Image:</span>
+                        <button type="button" id="removeImage" class="remove-image">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                    <img id="previewImg" src="" alt="Preview">
+                </div>
+
+                <!-- Drop Zone -->
+                <div id="dropZone" class="drop-zone">
+                    <div class="drop-zone-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drop image here to search</p>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Search History -->
+            <div id="searchHistorySection" class="search-history-section">
+                <div class="history-header">
+                    <h3><i class="fas fa-history"></i> Recent Searches</h3>
+                    <div class="history-actions">
+                        <button id="exportHistory" class="history-action-btn" title="Export History">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button id="importHistory" class="history-action-btn" title="Import History">
+                            <i class="fas fa-upload"></i>
+                        </button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;">
+                        <button id="clearSearchHistory" class="clear-history-btn">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                <div id="searchHistoryList" class="history-list">
+                    <div class="empty-history">No search history yet. Start searching!</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculator Section -->
+        <section id="calculatorSection" class="calculator-section" style="display: none;">
+            <div class="calculator-container">
+                <!-- Calculator Display -->
+                <div class="calculator-display">
+                    <div class="calc-expression" id="calcExpression">Ready for calculation...</div>
+                    <div class="calc-result" id="calcResult">0</div>
+                </div>
+
+                <!-- Calculator Controls -->
+                <div class="calculator-controls">
+                    <div class="calc-voice-section">
+                        <button id="calcVoiceBtn" class="calc-voice-btn">
+                            <i class="fas fa-microphone"></i>
+                            <span>Speak Math Expression</span>
+                        </button>
+                        <div class="voice-hint">
+                            Try: "two plus three", "square root of sixteen", "five times seven"
+                        </div>
+                    </div>
+
+                    <!-- Manual Input -->
+                    <div class="calc-input-section">
+                        <input 
+                            type="text" 
+                            id="calcInput" 
+                            class="calc-input" 
+                            placeholder="Or type: 2+3, sqrt(16), 5*7..."
+                        >
+                        <button id="calcButton" class="calc-button">
+                            <i class="fas fa-equals"></i>
+                            Calculate
+                        </button>
+                    </div>
+
+                    <!-- History -->
+                    <div class="calc-history">
+                        <div class="history-header">
+                            <h3><i class="fas fa-history"></i> Calculation History</h3>
+                            <button id="clearHistory" class="clear-history-btn">Clear</button>
+                        </div>
+                        <div id="historyList" class="history-list">
+                            <div class="empty-history">No calculations yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Examples -->
+                <div class="calc-examples">
+                    <h4>Try these examples:</h4>
+                    <div class="example-chips">
+                        <button class="example-chip" data-expr="2 + 2">2 + 2</button>
+                        <button class="example-chip" data-expr="10 * 5 - 3">10 × 5 - 3</button>
+                        <button class="example-chip" data-expr="sqrt(144)">√144</button>
+                        <button class="example-chip" data-expr="2 ** 8">2⁸</button>
+                        <button class="example-chip" data-expr="50 * 0.01 * 200">50% of 200</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+            <div class="spinner"></div>
+            <p id="loadingText">Processing...</p>
+        </div>
+
+        <!-- Vision Results -->
+        <section id="visionResults" class="vision-results" style="display: none;">
+            <h2><i class="fas fa-eye"></i> AI Image Analysis</h2>
+            <div class="vision-content">
+                <!-- Labels -->
+                <div class="vision-category" id="labelsSection">
+                    <h3><i class="fas fa-tags"></i> Detected Objects & Concepts</h3>
+                    <div id="labelsList" class="labels-list"></div>
+                </div>
+                
+                <!-- Landmarks with Locations -->
+                <div class="vision-category" id="landmarksSection" style="display: none;">
+                    <h3><i class="fas fa-map-marker-alt"></i> Landmarks & Locations</h3>
+                    <div id="landmarksList" class="landmarks-grid"></div>
+                </div>
+                
+                <!-- Web Entities -->
+                <div class="vision-category" id="webEntitiesSection" style="display: none;">
+                    <h3><i class="fas fa-globe"></i> Web Entities</h3>
+                    <div id="webEntitiesList" class="labels-list"></div>
+                </div>
+                
+                <!-- Text -->
+                <div class="vision-category" id="textsSection" style="display: none;">
+                    <h3><i class="fas fa-font"></i> Detected Text (OCR)</h3>
+                    <div id="textsList" class="text-content"></div>
+                </div>
+
+                <!-- Web Images -->
+                <div class="vision-category" id="webImagesSection" style="display: none;">
+                    <h3><i class="fas fa-images"></i> Similar Images Found</h3>
+                    <div id="webImagesList" class="web-images-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Results -->
+        <section id="resultsSection" class="results-section" style="display: none;">
+            <div class="results-header">
+                <h2><i class="fas fa-list"></i> Search Results</h2>
+                <p id="resultsQuery" class="results-query"></p>
+            </div>
+            <div id="resultsList" class="results-list"></div>
+            
+            <!-- Load More Button -->
+            <div id="loadMoreSection" class="load-more-section" style="display: none;">
+                <button id="loadMoreBtn" class="load-more-btn">
+                    <i class="fas fa-plus-circle"></i> Load More Results
+                </button>
+            </div>
+        </section>
+
+        <!-- Messages -->
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="successMessage" class="success-message" style="display: none;"></div>
+
+        <!-- Quick Stats -->
+        <div id="quickStats" class="quick-stats" style="display: none;">
+            <div class="stat-item">
+                <i class="fas fa-search"></i>
+                <span id="totalSearches">0</span>
+                <small>Total Searches</small>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-history"></i>
+                <span id="historyCount">0</span>
+                <small>History Items</small>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-list"></i>
+                <span id="resultsCount">0</span>
+                <small>Results Found</small>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🚀 Powered by Google Cloud Vision API • DuckDuckGo • Advanced AI</p>
+            <p class="hint">💡 Auto Voice Search • 20+ Results • Image Analysis • Location Data • Export/Import History</p>
+            <p class="version">v2.0 Enhanced Edition</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
